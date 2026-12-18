@@ -9,4 +9,16 @@ const llegadas = [
     { mascota: "Rocky", tipo: "urgencia", motivo: "Dificultad para respirar", horaLlegada: 60 },
 ];
 
+// Valor de cada servicio del sábado
+const tarifas = {
+    "Control de vacunas": 85000,
+    "Revisión de piel": 110000,
+    "Intoxicación": 150000,
+    "Corte de uñas": 20000,
+    "Herida en pata": 90000,
+    "Desparasitación": 35000,
+    "Dificultad para respirar": 130000,
+};
+
 module.exports = llegadas;
+module.exports.tarifas = tarifas;

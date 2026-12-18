@@ -251,3 +251,28 @@ Otras pruebas, todas OK:
 - deshacer y rehacer con las pilas vacías devuelven null sin error
 - en el historial de Lola, eliminar el control de peso (que está en el medio) y deshacer lo deja otra vez entre la vacunación y la limpieza
 - eliminar algo que no existe no guarda ninguna acción
+
+## Reto 8 — Patitas v0.2: la recepción completa
+
+`node src/simulacion.js` ahora hace todo junto:
+- carga los historiales de Lola, Toby y Mía
+- simula la mañana con la `Recepcion` (urgencias primero)
+- cada atención se registra en el historial de su mascota con `editor.agregar(...)`, con hora, motivo, veterinario y costo del sábado
+- con Kira la recepcionista se equivoca y la registra en Luna. Se detecta porque la última acción de la pila de deshacer es de una mascota distinta a la del turno, entonces se hace `deshacer()` (se quita de Luna) y se registra en Kira
+- al final muestra el reporte de atención (orden, horas, esperas y promedios) y el historial de las 7 mascotas atendidas
+
+Resultado: las 7 atenciones quedan en el historial correcto. Toby queda con 4 (sus 3 de antes + la del sábado) y Luna solo con la intoxicación.
+
+Validación: al final se llama al siguiente con la sala vacía y sale "No hay mascotas esperando en la sala." en vez de un error (`llamarSiguiente` devuelve null y la simulación revisa eso).
+
+### Estructuras del motor
+
+| estructura | principio | uso en Patitas | operaciones principales |
+|---|---|---|---|
+| Nodo | - | pieza de la lista, la cola y la pila | crear O(1) |
+| ListaEnlazada | secuencial | historial clínico de cada mascota | agregarAlFinal O(1), agregarAlInicio O(1), recorrer O(n), buscar O(n), insertarDespuesDe O(n), eliminar O(n) |
+| Cola | FIFO | sala de espera (generales y urgencias) | encolar O(1), desencolar O(1), verFrente O(1) |
+| Pila | LIFO | deshacer y rehacer | apilar O(1), desapilar O(1), verTope O(1) |
+| RegistroClinico (Map + listas) | por clave | un historial por mascota | registrarAtencion O(1), obtenerHistorial O(1), costoTotal O(n) |
+| Recepcion (2 colas) | FIFO con prioridad | urgencias antes que generales | registrarLlegada O(1), llamarSiguiente O(1) |
+| Editor (2 pilas) | LIFO | corregir errores de registro | agregar O(1), eliminar O(n), deshacer/rehacer O(1) si fue agregar, O(n) si fue eliminar (hay que buscar en la lista) |

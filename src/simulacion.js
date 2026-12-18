@@ -65,13 +65,80 @@ function imprimirAtencion(atendidos) {
 
 module.exports = { simular, promedio, imprimirAtencion, hora, DURACION };
 
+// Si la sala está vacía muestra un mensaje en vez de fallar
+function llamarConValidacion(recepcion) {
+    const turno = recepcion.llamarSiguiente();
+    if (turno === null) console.log("  No hay mascotas esperando en la sala.");
+    return turno;
+}
+
+// Mañana completa: cada atención queda en el historial a través del Editor.
+// Con la atención de Kira la recepcionista se equivoca de mascota y lo corrige con deshacer.
+function mananaCompleta(editor, mostrar = true) {
+    const { tarifas } = llegadas;
+    const log = mostrar ? console.log : () => {};
+    const resultado = simular(llegadas, (turno) => {
+        const atencion = {
+            fecha: "sábado",
+            hora: hora(turno.inicio),
+            motivo: turno.motivo,
+            veterinario: "Dr. Gómez",
+            costo: tarifas[turno.motivo],
+        };
+        if (turno.mascota === "Kira") {
+            editor.agregar("Luna", atencion); // error: la mascota equivocada
+            log(`  ${atencion.hora} se registró "${atencion.motivo}" en Luna, pero era de Kira`);
+            const ultima = editor.pilaDeshacer.verTope();
+            if (ultima.mascota !== turno.mascota) {
+                editor.deshacer();
+                log(`  ${atencion.hora} deshacer → se quitó de Luna`);
+                editor.agregar(turno.mascota, atencion);
+                log(`  ${atencion.hora} se registró bien en Kira`);
+            }
+        } else {
+            editor.agregar(turno.mascota, atencion);
+        }
+    });
+    return resultado;
+}
+
+module.exports.llamarConValidacion = llamarConValidacion;
+module.exports.mananaCompleta = mananaCompleta;
+
 if (require.main === module) {
-    console.log("=== Patitas · Mañana del sábado ===");
-    const { atendidos } = simular(llegadas);
+    const cargarRegistro = require("./cargar");
+    const Editor = require("./Editor");
+    const { imprimirHistoriales } = require("./reporte");
+
+    const registro = cargarRegistro();
+    const editor = new Editor(registro);
+
+    console.log("=== Patitas · Mañana del sábado v0.2 ===");
+    console.log("\nCorrecciones de la recepcionista:");
+    const { atendidos, recepcion } = mananaCompleta(editor);
+
+    console.log("\nReporte de atención:");
     imprimirAtencion(atendidos);
 
     // comparo con el cálculo a mano de la bitácora
     const esperado = "Toby 8:00, Luna 8:20, Kira 8:40, Rocky 9:00, Max 9:20, Simón 9:40, Nala 10:00";
     const obtenido = atendidos.map((a) => `${a.mascota} ${hora(a.inicio)}`).join(", ");
     console.log(obtenido === esperado ? "OK coincide con el cálculo manual" : `NO coincide:\n  esperado: ${esperado}\n  obtenido: ${obtenido}`);
+
+    console.log("\nAl final de la mañana alguien llama al siguiente:");
+    llamarConValidacion(recepcion);
+
+    console.log("\nHistoriales de las mascotas atendidas:");
+    const atendidas = new RegistroVista(registro, atendidos.map((a) => a.mascota));
+    imprimirHistoriales(atendidas);
+    console.log(`\nLuna tiene ${registro.obtenerHistorial("Luna").tamanio} atención(es) (la de Kira se quitó con deshacer)`);
+}
+
+// Muestra solo algunas mascotas del registro, en el orden en que se atendieron
+function RegistroVista(registro, nombres) {
+    return {
+        mascotas: () => nombres,
+        obtenerHistorial: (m) => registro.obtenerHistorial(m),
+        costoTotal: (m) => registro.costoTotal(m),
+    };
 }

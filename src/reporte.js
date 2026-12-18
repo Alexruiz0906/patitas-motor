@@ -10,7 +10,7 @@ function imprimirHistoriales(registro, especies = {}) {
         const tipo = especies[mascota] ? ` (${especies[mascota]})` : "";
         console.log(`\n${mascota}${tipo}`);
         historial.recorrer((a) => {
-            console.log(`  ${a.fecha}  ${a.motivo.padEnd(24)} ${a.veterinario.padEnd(10)} ${pesos(a.costo).padStart(9)}`);
+            console.log(`  ${a.fecha.padEnd(6)}  ${a.motivo.padEnd(24)} ${a.veterinario.padEnd(10)} ${pesos(a.costo).padStart(9)}`);
         });
         const vacuna = historial.buscarUltimo((a) => a.motivo.toLowerCase().includes("vacuna"));
         console.log(`  Atenciones: ${historial.obtenerTamanio()}`);
