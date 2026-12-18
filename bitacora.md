@@ -148,3 +148,39 @@ Para la última vacunación agregué `buscarUltimo(condicion)` a la lista: es ig
 | eliminar la primera | O(1) | O(n) (shift) | la lista mueve la cabeza; el arreglo corre todos hacia adelante |
 
 La lista gana cuando se agrega o se quita al inicio (por ejemplo, digitalizar atenciones viejas desde papel), y el arreglo gana cuando hay que saltar a una posición. Para un historial que casi siempre se lee completo y se le agrega al final, las dos sirven, pero la lista no tiene que mover nada.
+
+## Reto 5 — La sala de espera: una cola de turnos
+
+Dibujo: encolar Lola, Toby y Mía, y desencolar una vez.
+
+```
+encolar Lola:   frente → [Lola] ← final
+encolar Toby:   frente → [Lola] → [Toby] ← final
+encolar Mía:    frente → [Lola] → [Toby] → [Mía] ← final
+desencolar:     frente → [Toby] → [Mía] ← final        (sale Lola, frente = frente.siguiente)
+```
+
+Se entra por el `final` y se sale por el `frente`, así el primero que llega es el primero que sale (FIFO). Si al desencolar el frente queda null, también pongo el final en null, si no quedaría apuntando a un nodo que ya salió.
+
+`src/Cola.js` usa la misma clase `Nodo` del reto 1: `encolar`, `desencolar`, `verFrente`, `estaVacia`, `tamanio`. Ninguna tiene ciclos.
+
+Pruebas (`node pruebas/cola.js`) con 5 turnos `{ mascota, tutor, horaLlegada, motivo }`: salen Lola, Toby, Mía, Max, Kira, en el mismo orden que llegaron. Desencolar una cola vacía devuelve null y deja frente y final en null. Todo OK.
+
+### Cola vs arreglo con push/shift
+`node pruebas/medir-cola.js`, encolar y desencolar 100.000 turnos:
+
+| implementación | tiempo |
+|---|---:|
+| Cola con nodos | ~36 ms |
+| Arreglo con push + shift | ~538 ms |
+
+El arreglo es como 15 veces más lento. Las dos dan el mismo orden (lo revisa el script).
+
+| operación | Cola (nodos) | Arreglo |
+|---|---|---|
+| encolar | O(1): engancho al final | O(1): push |
+| desencolar | O(1): muevo el frente | O(n): shift corre todos los elementos un puesto adelante |
+| verFrente | O(1) | O(1): arr[0] |
+| tamanio | O(1): contador | O(1): length |
+
+La diferencia está en `shift()`: el arreglo guarda los elementos en posiciones seguidas, y al sacar el primero tiene que reacomodar todos los demás para que el nuevo primero quede en la posición 0. Con 100.000 turnos eso es muchísimo movimiento. En la cola con nodos nadie se mueve, solo cambia a quién apunta `frente`.
