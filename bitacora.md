@@ -312,3 +312,35 @@ contarServicios(Cirugías)                  total = 0 servicios propios
 ```
 
 La pila llega como máximo a 2 llamadas (Cirugías + una hija), porque la profundidad de Cirugías es 2.
+
+## Reto 10 — Buscar en profundidad: rutas y paquetes
+
+Funciones nuevas en `src/catalogo.js` (pruebas en `node pruebas/busquedas.js`, todo OK):
+
+| función | caso base | reducción | combinación |
+|---|---|---|---|
+| buscarServicio(cat, nombre) | el servicio está en `cat.servicios` → lo devuelvo; sin subcategorías y no está → null | buscar en cada subcategoría | la primera que devuelva algo distinto de null, lo devuelvo de una (retorno temprano) |
+| rutaDeServicio(cat, nombre) | el servicio está aquí → `[cat.nombre, servicio]` | buscar la ruta en cada subcategoría | si una hija devuelve ruta, le pongo adelante el nombre de esta categoría |
+| sumarServicios(cat) (auxiliar) | sin subcategorías → suma de sus precios | sumar cada subcategoría | precios propios + sumas de las hijas |
+| precioPaquete(cat) | - (no es recursiva) | usa sumarServicios | total × 0.9, una sola vez |
+| serviciosEnRango(cat, min, max) | sin subcategorías → los suyos que están en el rango | buscar en cada subcategoría | los suyos + los de todas las hijas |
+
+Pruebas con uno del primer nivel, el más profundo y uno que no existe:
+- buscarServicio: "Consulta general" → $60.000, "Gata" → $280.000, "Peluquería" → null
+- rutaDeServicio: "Rabia" → Patitas › Vacunas › Rabia, "Gata" → **Patitas › Cirugías › Esterilización › Gata**, "Cardiología" → Patitas › Consultas › Especializada › Cardiología, "Peluquería" → **null**
+- precioPaquete: Vacunas → $117.000, Especializada → $216.000, **Cirugías → $702.000** (suma $780.000), categoría vacía → 0
+- serviciosEnRango(80.000, 150.000) → **Consulta a domicilio, Dermatología, Cardiología, Con anestesia, Triple felina** (5). Entre 300.000 y 400.000 solo sale Perra, que está en el nivel más profundo.
+
+Para comprobar que buscarServicio para apenas lo encuentra le paso un contador opcional de categorías visitadas: buscando "Consulta general" visita 2 (Patitas y Consultas) y no sigue con Especializada, Cirugías ni Vacunas. Buscando algo que no existe visita las 7.
+
+### El error del descuento repetido
+Si el `× 0.9` se pone dentro de la función recursiva, cada categoría le aplica el descuento a lo que devolvieron sus hijas, que ya venía con descuento:
+
+```
+Esterilización:   (280.000 + 350.000) × 0.9 = 567.000
+Limpieza dental:  150.000 × 0.9             = 135.000
+Cirugías:         (0 + 567.000 + 135.000) × 0.9 = 631.800   ✗
+Correcto:         780.000 × 0.9             = 702.000       ✓
+```
+
+Los servicios de Esterilización terminan con 0.9 × 0.9 = 0.81, o sea un 19% de descuento en vez del 10%. Mientras más profunda la categoría más descuento le cae. Con el catálogo completo (Patitas) da $970.380 en vez de $1.170.000, la clínica perdería casi $200.000 en un paquete. Por eso separé la suma recursiva (`sumarServicios`) del descuento (`precioPaquete`), que se aplica una sola vez al final.

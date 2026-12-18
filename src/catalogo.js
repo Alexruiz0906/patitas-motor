@@ -51,4 +51,70 @@ function profundidad(categoria) {
     return 1 + maxSub;
 }
 
-module.exports = { catalogo, contarServicios, listarCatalogo, profundidad, pesos };
+// Devuelve el servicio o null. Para apenas lo encuentra.
+// contador es opcional, solo para comprobar en las pruebas cuántas categorías visitó.
+function buscarServicio(categoria, nombre, contador = null) {
+    if (contador) contador.visitas++;
+    for (const s of categoria.servicios) {
+        if (s.nombre === nombre) return s;
+    }
+    for (const sub of categoria.subcategorias) {
+        const encontrado = buscarServicio(sub, nombre, contador);
+        if (encontrado !== null) return encontrado; // no sigo buscando
+    }
+    return null;
+}
+
+// ["Patitas", "Cirugías", "Esterilización", "Gata"] o null
+function rutaDeServicio(categoria, nombre) {
+    for (const s of categoria.servicios) {
+        if (s.nombre === nombre) return [categoria.nombre, s.nombre];
+    }
+    for (const sub of categoria.subcategorias) {
+        const ruta = rutaDeServicio(sub, nombre);
+        if (ruta !== null) return [categoria.nombre, ...ruta];
+    }
+    return null;
+}
+
+// suma recursiva de todos los servicios, sin descuento
+function sumarServicios(categoria) {
+    let total = 0;
+    for (const s of categoria.servicios) total += s.precio;
+    for (const sub of categoria.subcategorias) total += sumarServicios(sub);
+    return total;
+}
+
+const DESCUENTO_PAQUETE = 0.1;
+
+// el descuento se aplica una sola vez, sobre el total
+function precioPaquete(categoria) {
+    return Math.round(sumarServicios(categoria) * (1 - DESCUENTO_PAQUETE));
+}
+
+// servicios con precio entre min y max (incluidos), en cualquier nivel
+function serviciosEnRango(categoria, min, max) {
+    const encontrados = [];
+    for (const s of categoria.servicios) {
+        if (s.precio >= min && s.precio <= max) encontrados.push(s);
+    }
+    for (const sub of categoria.subcategorias) {
+        encontrados.push(...serviciosEnRango(sub, min, max));
+    }
+    return encontrados;
+}
+
+// busca una categoría por nombre (para sacar el paquete de "Cirugías", etc.)
+function buscarCategoria(categoria, nombre) {
+    if (categoria.nombre === nombre) return categoria;
+    for (const sub of categoria.subcategorias) {
+        const encontrada = buscarCategoria(sub, nombre);
+        if (encontrada !== null) return encontrada;
+    }
+    return null;
+}
+
+module.exports = {
+    catalogo, contarServicios, listarCatalogo, profundidad, pesos,
+    buscarServicio, rutaDeServicio, sumarServicios, precioPaquete, serviciosEnRango, buscarCategoria,
+};
