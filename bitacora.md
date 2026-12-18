@@ -216,3 +216,38 @@ El resultado del programa **coincide con el cálculo a mano** (el script lo comp
 - Luna → Kira → Rocky y Toby → Max → Simón → Nala van en orden de llegada
 
 Las urgencias esperan en promedio 8 min y las generales casi 1 hora: la política funciona para las urgencias, pero con un solo consultorio los generales se quedan mucho rato.
+
+## Reto 7 — Deshacer y rehacer: la pila
+
+`src/Pila.js`: `apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio`, todas O(1). La hice **con nodos** y no con arreglo:
+- ya tenía `Nodo` y así las tres estructuras (lista, cola, pila) usan la misma pieza
+- apilar es poner un nodo nuevo adelante del tope y desapilar es mover el tope al siguiente, nunca hay que mover nada
+- con un arreglo también saldría O(1) usando push/pop (no shift), así que las dos opciones servían. Elegí nodos por lo de reutilizar y para no depender de cómo el arreglo crece por dentro.
+
+`src/Editor.js` envuelve al `RegistroClinico` y tiene dos pilas: `pilaDeshacer` y `pilaRehacer`. Cada acción se guarda como un objeto:
+- `{ tipo: "agregar", mascota, dato }` → para revertirla elimino ese mismo dato
+- `{ tipo: "eliminar", mascota, dato, anterior }` → para revertirla lo vuelvo a meter después de `anterior` (o al inicio si `anterior` es null). Así vuelve a su posición, no al final.
+
+Al deshacer la acción pasa a la pila de rehacer, y al rehacer vuelve a la de deshacer. Cualquier acción nueva (`agregar` o `eliminar`) vacía la pila de rehacer.
+
+### Traza de la secuencia (`node pruebas/pila.js`)
+Pilas escritas de abajo hacia el tope. `+A` = agregó A, `-A` = eliminó A.
+
+| paso | historial | pila deshacer | pila rehacer |
+|---|---|---|---|
+| 1. agregar A | A | +A | - |
+| 2. agregar B | A B | +A +B | - |
+| 3. eliminar A | B | +A +B -A | - |
+| 4. deshacer | A B | +A +B | -A |
+| 5. deshacer | A | +A | -A +B |
+| 6. rehacer | A B | +A +B | -A |
+| 7. agregar C | A B C | +A +B +C | - (se vació) |
+| 8. rehacer | A B C | +A +B +C | - |
+
+- En el paso 4 se deshace "eliminar A" y A vuelve al inicio, que es donde estaba (su `anterior` era null).
+- En el paso 7 la pila de rehacer tenía `-A`, pero como agregar C es una acción nueva se vacía. Por eso el rehacer del paso 8 no hace nada y devuelve null.
+
+Otras pruebas, todas OK:
+- deshacer y rehacer con las pilas vacías devuelven null sin error
+- en el historial de Lola, eliminar el control de peso (que está en el medio) y deshacer lo deja otra vez entre la vacunación y la limpieza
+- eliminar algo que no existe no guarda ninguna acción
