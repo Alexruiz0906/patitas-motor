@@ -276,3 +276,39 @@ Validación: al final se llama al siguiente con la sala vacía y sale "No hay ma
 | RegistroClinico (Map + listas) | por clave | un historial por mascota | registrarAtencion O(1), obtenerHistorial O(1), costoTotal O(n) |
 | Recepcion (2 colas) | FIFO con prioridad | urgencias antes que generales | registrarLlegada O(1), llamarSiguiente O(1) |
 | Editor (2 pilas) | LIFO | corregir errores de registro | agregar O(1), eliminar O(n), deshacer/rehacer O(1) si fue agregar, O(n) si fue eliminar (hay que buscar en la lista) |
+
+## Reto 9 — El catálogo de servicios anidado
+
+El catálogo está en `src/catalogo.js`. Cada categoría tiene `nombre`, `servicios` y `subcategorias`, y cada subcategoría tiene la misma forma, por eso sirve la recursión: para resolver una categoría resuelvo sus subcategorías con la misma función.
+
+Diseño antes de programar:
+
+| función | caso base | reducción | combinación |
+|---|---|---|---|
+| contarServicios(cat) | sin subcategorías: devuelve solo `cat.servicios.length` (el for no da vueltas) | llamar con cada subcategoría | servicios propios + suma de lo que devuelve cada subcategoría |
+| listarCatalogo(cat, nivel) | sin subcategorías: imprime el nombre y sus servicios y termina | llamar con cada subcategoría y `nivel + 1` | no devuelve nada, cada llamada imprime su parte en orden (primero la categoría, después sus hijas) |
+| profundidad(cat) | sin subcategorías: devuelve 1 | llamar con cada subcategoría | 1 + la mayor profundidad de las subcategorías |
+
+El caso base es implícito: cuando `subcategorias` está vacío, el `for...of` no hace llamadas y la recursión se corta sola.
+
+Resultados (`node pruebas/catalogo.js`, todo OK):
+- `contarServicios(catalogo)` = **9**
+- `profundidad(catalogo)` = **3** (Patitas → Consultas → Especializada, o Patitas → Cirugías → Esterilización)
+- `listarCatalogo` imprime con 2 espacios por nivel (`"  ".repeat(nivel)`), los servicios un nivel más adentro que su categoría y con precio
+
+Agregué "Oftalmología" (con "Examen de ojos" de $95.000) dentro de Especializada en una copia del catálogo, sin cambiar nada del código: ahora da **10** servicios, profundidad **4** y la lista la muestra en su lugar con más sangría. No hay ciclos anidados de profundidad fija; si mañana hay 10 niveles funciona igual.
+
+### Traza de la pila de llamadas: contarServicios(Cirugías)
+
+```
+contarServicios(Cirugías)                  total = 0 servicios propios
+│  └─ llama contarServicios(Esterilización)      ← pila: [Cirugías, Esterilización]
+│        total = 2 (Gata, Perra), sin subcategorías → devuelve 2
+│     (vuelve a Cirugías) total = 0 + 2 = 2
+│  └─ llama contarServicios(Limpieza dental)     ← pila: [Cirugías, Limpieza dental]
+│        total = 1 (Con anestesia), sin subcategorías → devuelve 1
+│     (vuelve a Cirugías) total = 2 + 1 = 3
+└─ devuelve 3                                    ← pila: []
+```
+
+La pila llega como máximo a 2 llamadas (Cirugías + una hija), porque la profundidad de Cirugías es 2.
