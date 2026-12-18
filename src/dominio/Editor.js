@@ -1,5 +1,5 @@
-const Pila = require("./Pila");
-const ListaEnlazada = require("./ListaEnlazada");
+const Pila = require("../estructuras/Pila");
+const ListaEnlazada = require("../estructuras/ListaEnlazada");
 
 // Envuelve al RegistroClinico y guarda cada acción para poder deshacerla y rehacerla
 class Editor {

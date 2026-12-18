@@ -1,4 +1,4 @@
-const ListaEnlazada = require("./ListaEnlazada");
+const ListaEnlazada = require("../estructuras/ListaEnlazada");
 
 // Un historial (lista enlazada) por mascota
 class RegistroClinico {

@@ -394,3 +394,29 @@ Cada llamada recursiva ocupa un espacio en la pila de llamadas hasta que llega a
 - **tamaño:** ni una ni otra, el oficial es `obtenerTamanio()` con el contador, que es O(1). Si hace falta contar caminando, la iterativa.
 - **costo total y buscar:** la iterativa. Hace lo mismo en el mismo tiempo, pero sin riesgo de romperse con historiales grandes (la clínica va a ir sumando atenciones años y años) y sin gastar memoria de más.
 - **imprimir al revés:** la recursiva. Al revés no se puede ir en una lista simple sin guardar los nodos en algún lado, así que la iterativa también gasta O(n) con una pila. La recursiva es más corta y se entiende mejor. El historial de una mascota no va a tener 10.000 atenciones, pero dejo anotado ese límite.
+
+## Reto 12 — Patitas v1.0
+
+- `demo.js` en la raíz con 5 secciones: catálogo, mañana del sábado, correcciones con deshacer y rehacer, historiales finales y búsqueda de un servicio con ruta y paquete. Corre sin errores.
+- Reorganicé `src/` en `estructuras/` (Nodo, ListaEnlazada, Cola, Pila), `dominio/` (RegistroClinico, Recepcion, Editor, catalogo) y `datos/` (atenciones, llegadas del sábado y la carga). Tocó arreglar los `require` de todos los archivos, y después volví a correr todas las pruebas.
+- `pruebas/todo.js` revisa un caso normal y al menos un caso borde de cada estructura y dice OK o FALLA. Todo OK.
+- El README ahora es la documentación del producto, con la tabla de complejidades.
+
+## Resumen de la semana
+
+| reto | qué construí | estructura que elegí y por qué |
+|---|---|---|
+| 1 | Nodo y el historial de Lola enlazado a mano | nodo: es la pieza mínima, y perder un enlace mostró por qué hay que cuidar las referencias |
+| 2 | ListaEnlazada con cabeza, cola y tamaño | lista con referencia a la cola: agregar al final en O(1) sin importar el tamaño del historial |
+| 3 | buscar, insertar después y eliminar | recorrido con anterior/actual para no dejar la cadena cortada; cuidar cabeza, cola y tamaño |
+| 4 | RegistroClinico y reporte v0.1 | Map nombre → lista: encontrar el historial de una mascota de una vez |
+| 5 | Cola de turnos | cola con nodos: desencolar en O(1); el arreglo con shift fue unas 15 veces más lento con 100.000 |
+| 6 | Recepción con urgencias y simulación | dos colas: la prioridad la da el orden en que las reviso y el orden de llegada lo da cada cola |
+| 7 | Pila y Editor con deshacer/rehacer | dos pilas: la última acción es la primera que se deshace (LIFO) |
+| 8 | Simulación completa v0.2 | juntar todo: la recepción entrega las atenciones al editor y el editor las guarda en los historiales |
+| 9 | Catálogo recursivo | recursión: las subcategorías tienen la misma forma que la categoría, sirve para cualquier profundidad |
+| 10 | Búsquedas, rutas y paquetes | recursión con retorno temprano; separar la suma recursiva del descuento para aplicarlo una vez |
+| 11 | Lista recursiva y su costo | dejé las iterativas como oficiales porque la recursiva se desborda con ~10.800 nodos; la recursiva solo para imprimir al revés |
+| 12 | Demo, pruebas finales y documentación v1.0 | organizar por carpetas: estructuras genéricas por un lado y lo de la clínica por otro |
+
+Lo que me quedó: casi todo sale del mismo `Nodo`. Lo que cambia entre lista, cola y pila es por dónde se entra y por dónde se sale, y eso es lo que define para qué sirve cada una.

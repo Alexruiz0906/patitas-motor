@@ -1,5 +1,5 @@
 // Cola con nodos vs arreglo con push/shift, 100.000 turnos
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 const N = 100000;
 const turno = (i) => ({ mascota: `M${i}`, tutor: `T${i}`, horaLlegada: i, motivo: "consulta" });
 

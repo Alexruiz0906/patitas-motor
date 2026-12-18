@@ -1,6 +1,6 @@
 // Simulación de la mañana: un consultorio, 20 minutos por atención
-const Recepcion = require("./Recepcion");
-const llegadas = require("./manana");
+const Recepcion = require("./dominio/Recepcion");
+const llegadas = require("./datos/manana");
 
 const DURACION = 20;
 const INICIO_DIA = 8 * 60; // 8:00 en minutos
@@ -74,9 +74,9 @@ function llamarConValidacion(recepcion) {
 
 // Mañana completa: cada atención queda en el historial a través del Editor.
 // Con la atención de Kira la recepcionista se equivoca de mascota y lo corrige con deshacer.
-function mananaCompleta(editor, mostrar = true) {
+// log recibe los mensajes de las correcciones (por defecto console.log)
+function mananaCompleta(editor, log = console.log) {
     const { tarifas } = llegadas;
-    const log = mostrar ? console.log : () => {};
     const resultado = simular(llegadas, (turno) => {
         const atencion = {
             fecha: "sábado",
@@ -106,8 +106,8 @@ module.exports.llamarConValidacion = llamarConValidacion;
 module.exports.mananaCompleta = mananaCompleta;
 
 if (require.main === module) {
-    const cargarRegistro = require("./cargar");
-    const Editor = require("./Editor");
+    const cargarRegistro = require("./datos/cargar");
+    const Editor = require("./dominio/Editor");
     const { imprimirHistoriales } = require("./reporte");
 
     const registro = cargarRegistro();

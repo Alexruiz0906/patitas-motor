@@ -1,6 +1,6 @@
 // Crea un RegistroClinico con las atenciones de datos.js
-const RegistroClinico = require("./RegistroClinico");
-const atenciones = require("./datos");
+const RegistroClinico = require("../dominio/RegistroClinico");
+const atenciones = require("./atenciones");
 
 function cargarRegistro() {
     const registro = new RegistroClinico();

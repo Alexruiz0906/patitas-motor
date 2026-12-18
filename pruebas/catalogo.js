@@ -1,4 +1,4 @@
-const { catalogo, contarServicios, listarCatalogo, profundidad } = require("../src/catalogo");
+const { catalogo, contarServicios, listarCatalogo, profundidad } = require("../src/dominio/catalogo");
 const { revisar, terminar } = require("./ayuda");
 
 const lineas = (cat) => {

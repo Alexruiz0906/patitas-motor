@@ -1,4 +1,4 @@
-const Cola = require("./Cola");
+const Cola = require("../estructuras/Cola");
 
 // Dos colas: urgencias primero, y dentro de cada una por orden de llegada
 class Recepcion {

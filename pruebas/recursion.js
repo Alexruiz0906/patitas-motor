@@ -1,5 +1,5 @@
-const ListaEnlazada = require("../src/ListaEnlazada");
-const cargarRegistro = require("../src/cargar");
+const ListaEnlazada = require("../src/estructuras/ListaEnlazada");
+const cargarRegistro = require("../src/datos/cargar");
 const { revisar, terminar } = require("./ayuda");
 
 const registro = cargarRegistro();

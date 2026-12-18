@@ -1,5 +1,5 @@
-const cargarRegistro = require("./cargar");
-const atenciones = require("./datos");
+const cargarRegistro = require("./datos/cargar");
+const atenciones = require("./datos/atenciones");
 
 const pesos = (n) => "$" + n.toLocaleString("es-CO");
 const especie = (mascota) => atenciones.find((a) => a.mascota === mascota).especie;

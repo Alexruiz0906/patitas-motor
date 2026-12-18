@@ -1,4 +1,4 @@
-const Cola = require("../src/Cola");
+const Cola = require("../src/estructuras/Cola");
 const { revisar, terminar } = require("./ayuda");
 
 const turnos = [

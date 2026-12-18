@@ -1,7 +1,7 @@
-const Pila = require("../src/Pila");
-const Editor = require("../src/Editor");
-const cargarRegistro = require("../src/cargar");
-const RegistroClinico = require("../src/RegistroClinico");
+const Pila = require("../src/estructuras/Pila");
+const Editor = require("../src/dominio/Editor");
+const cargarRegistro = require("../src/datos/cargar");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
 const { revisar, terminar } = require("./ayuda");
 
 // --- Pila ---
