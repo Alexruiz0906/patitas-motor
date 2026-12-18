@@ -55,6 +55,17 @@ class ListaEnlazada {
         return null;
     }
 
+    // O(n): como buscar, pero se queda con el último que cumple (recorre toda la lista)
+    buscarUltimo(condicion) {
+        let encontrado = null;
+        let actual = this.cabeza;
+        while (actual !== null) {
+            if (condicion(actual.dato)) encontrado = actual.dato;
+            actual = actual.siguiente;
+        }
+        return encontrado;
+    }
+
     // O(n) por la búsqueda. Devuelve true si insertó.
     insertarDespuesDe(condicion, dato) {
         let actual = this.cabeza;

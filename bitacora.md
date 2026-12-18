@@ -126,3 +126,25 @@ Complejidad:
 | eliminar la cabeza | O(1), se encuentra de una |
 
 ¿Por qué eliminar la cola necesita recorrer? Porque para sacar la cola tengo que cambiar el `siguiente` del penúltimo a null y volverlo la cola nueva. Pero los nodos solo apuntan hacia adelante: desde la cola no hay forma de volver al penúltimo. Tener `this.cola` me sirve para agregar al final, pero no para quitar, entonces toca caminar desde la cabeza hasta el penúltimo: O(n). Con una lista doblemente enlazada (cada nodo con `anterior`) sí sería O(1).
+
+## Reto 4 — Patitas v0.1: historiales completos
+
+- `src/RegistroClinico.js`: un `Map` donde la clave es el nombre de la mascota y el valor es su `ListaEnlazada`. `registrarAtencion(mascota, atencion)` crea el historial si no existe y agrega al final (O(1)).
+- `src/datos.js` tiene la tabla de atenciones y `src/cargar.js` las mete al registro.
+- `node src/reporte.js` muestra cada historial en orden, cuántas atenciones tiene, el costo total y la última vacunación.
+
+Resultados: Lola $275.000, Toby $265.000, Mía $280.000. Mía no tiene vacunación → "sin registro".
+
+Para la última vacunación agregué `buscarUltimo(condicion)` a la lista: es igual que `buscar` pero no para en la primera, recorre todo y se queda con la última que cumple. Así, si Toby se vacuna otra vez, sale la más reciente y no la primera. No uso índices, solo la condición `motivo incluye "vacuna"`.
+
+### Lista enlazada vs arreglo
+
+| operación | ListaEnlazada | Arreglo | por qué |
+|---|---|---|---|
+| agregar al final | O(1) | O(1) (push, amortizado) | la lista tiene `cola`; el arreglo escribe en la siguiente posición |
+| agregar al inicio | O(1) | O(n) (unshift) | la lista solo cambia la cabeza; el arreglo corre todos los elementos un puesto |
+| acceder a la atención k | O(n) | O(1) | la lista tiene que caminar k nodos desde la cabeza; el arreglo va directo a `arr[k]` |
+| buscar | O(n) | O(n) | los dos revisan uno por uno |
+| eliminar la primera | O(1) | O(n) (shift) | la lista mueve la cabeza; el arreglo corre todos hacia adelante |
+
+La lista gana cuando se agrega o se quita al inicio (por ejemplo, digitalizar atenciones viejas desde papel), y el arreglo gana cuando hay que saltar a una posición. Para un historial que casi siempre se lee completo y se le agrega al final, las dos sirven, pero la lista no tiene que mover nada.
