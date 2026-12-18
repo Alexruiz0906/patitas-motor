@@ -344,3 +344,53 @@ Correcto:         780.000 × 0.9             = 702.000       ✓
 ```
 
 Los servicios de Esterilización terminan con 0.9 × 0.9 = 0.81, o sea un 19% de descuento en vez del 10%. Mientras más profunda la categoría más descuento le cae. Con el catálogo completo (Patitas) da $970.380 en vez de $1.170.000, la clínica perdería casi $200.000 en un paquete. Por eso separé la suma recursiva (`sumarServicios`) del descuento (`precioPaquete`), que se aplica una sola vez al final.
+
+## Reto 11 — El historial, de forma recursiva
+
+La idea: una lista es un nodo seguido de otra lista más pequeña (la que empieza en `nodo.siguiente`), y la lista vacía es `null`. Cada método usa una función auxiliar que recibe un nodo:
+
+| método | caso base | caso recursivo |
+|---|---|---|
+| tamanioRecursivo | nodo null → 0 | 1 + contar(nodo.siguiente) |
+| costoTotalRecursivo | nodo null → 0 | nodo.dato.costo + sumar(nodo.siguiente) |
+| buscarRecursivo(cond) | nodo null → null; cumple → nodo.dato | buscarDesde(nodo.siguiente) |
+| imprimirAlReves | nodo null → no hace nada | primero desde(nodo.siguiente), después imprime nodo.dato |
+
+Para comparar agregué las iterativas `tamanioIterativo()` (cuenta caminando, sin usar `this.tamanio`) y `costoTotal()`. `buscar` ya era iterativa.
+
+`node pruebas/recursion.js`: con los historiales de Lola, Toby y Mía las recursivas dan lo mismo que las iterativas (tamaño, costo y 4 búsquedas distintas en cada una, incluida una que no encuentra nada). Todo OK.
+
+### imprimirAlReves
+Imprime Toby así: 05/04 Vacunación, 12/01 Radiografía, 10/01 Consulta. No uso arreglos ni pilas. La función primero se llama con el siguiente y **después** imprime el suyo. Entonces baja hasta el final sin imprimir nada:
+
+```
+desde(Consulta)            espera
+  desde(Radiografía)       espera
+    desde(Vacunación)      espera
+      desde(null)          caso base, vuelve
+    imprime Vacunación     ← la última llamada es la primera en terminar
+  imprime Radiografía
+imprime Consulta
+```
+
+Cada llamada que espera queda guardada en la pila de llamadas con su nodo. Como la pila es LIFO, se terminan en orden contrario a como empezaron, y eso es justo el orden inverso. La pila del reto 7 la está haciendo JavaScript por mí.
+
+### 100.000 atenciones
+`tamanioIterativo()` → 100000 sin problema.
+`tamanioRecursivo()` → **RangeError: Maximum call stack size exceeded**.
+
+Cada llamada recursiva ocupa un espacio en la pila de llamadas hasta que llega al null, y para 100.000 nodos son 100.000 llamadas abiertas a la vez. O sea la recursión usa memoria O(n), y la pila de llamadas tiene un tamaño fijo y pequeño. Probé dónde se rompe y en este equipo aguanta más o menos hasta **10.800 nodos**. La iterativa usa una sola variable `actual`, memoria O(1), y no tiene límite.
+
+### Comparación
+
+| operación | iterativa tiempo | iterativa memoria | recursiva tiempo | recursiva memoria |
+|---|---|---|---|---|
+| tamaño | O(n) (o O(1) con el contador `tamanio`) | O(1) | O(n) | O(n) pila de llamadas |
+| costo total | O(n) | O(1) | O(n) | O(n) |
+| buscar | O(n) | O(1) | O(n) | O(n) en el peor caso (hasta encontrarlo) |
+| imprimir al revés | O(n) | O(n) (necesita una pila o arreglo auxiliar) | O(n) | O(n) |
+
+### Qué dejo como oficial
+- **tamaño:** ni una ni otra, el oficial es `obtenerTamanio()` con el contador, que es O(1). Si hace falta contar caminando, la iterativa.
+- **costo total y buscar:** la iterativa. Hace lo mismo en el mismo tiempo, pero sin riesgo de romperse con historiales grandes (la clínica va a ir sumando atenciones años y años) y sin gastar memoria de más.
+- **imprimir al revés:** la recursiva. Al revés no se puede ir en una lista simple sin guardar los nodos en algún lado, así que la iterativa también gasta O(n) con una pila. La recursiva es más corta y se entiende mejor. El historial de una mascota no va a tener 10.000 atenciones, pero dejo anotado ese límite.

@@ -102,6 +102,61 @@ class ListaEnlazada {
         return actual.dato;
     }
 
+    // ---------- versiones iterativas para comparar ----------
+
+    // cuenta los nodos caminando (no usa this.tamanio)
+    tamanioIterativo() {
+        let n = 0;
+        let actual = this.cabeza;
+        while (actual !== null) {
+            n++;
+            actual = actual.siguiente;
+        }
+        return n;
+    }
+
+    costoTotal() {
+        let total = 0;
+        let actual = this.cabeza;
+        while (actual !== null) {
+            total += actual.dato.costo;
+            actual = actual.siguiente;
+        }
+        return total;
+    }
+
+    // ---------- versiones recursivas ----------
+    // una lista es un nodo seguido de otra lista más pequeña (la que empieza en nodo.siguiente)
+
+    tamanioRecursivo() {
+        const contar = (nodo) => (nodo === null ? 0 : 1 + contar(nodo.siguiente));
+        return contar(this.cabeza);
+    }
+
+    costoTotalRecursivo() {
+        const sumar = (nodo) => (nodo === null ? 0 : nodo.dato.costo + sumar(nodo.siguiente));
+        return sumar(this.cabeza);
+    }
+
+    buscarRecursivo(condicion) {
+        const buscarDesde = (nodo) => {
+            if (nodo === null) return null;
+            if (condicion(nodo.dato)) return nodo.dato;
+            return buscarDesde(nodo.siguiente);
+        };
+        return buscarDesde(this.cabeza);
+    }
+
+    // primero baja hasta el final y escribe al volver: la pila de llamadas guarda los nodos pendientes
+    imprimirAlReves(imprimir = console.log) {
+        const desde = (nodo) => {
+            if (nodo === null) return;
+            desde(nodo.siguiente);
+            imprimir(nodo.dato);
+        };
+        desde(this.cabeza);
+    }
+
     estaVacia() {
         return this.tamanio === 0;
     }
