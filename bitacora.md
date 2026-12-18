@@ -184,3 +184,35 @@ El arreglo es como 15 veces más lento. Las dos dan el mismo orden (lo revisa el
 | tamanio | O(1): contador | O(1): length |
 
 La diferencia está en `shift()`: el arreglo guarda los elementos en posiciones seguidas, y al sacar el primero tiene que reacomodar todos los demás para que el nuevo primero quede en la posición 0. Con 100.000 turnos eso es muchísimo movimiento. En la cola con nodos nadie se mueve, solo cambia a quién apunta `frente`.
+
+## Reto 6 — Urgencias primero
+
+`src/Recepcion.js` tiene dos `Cola`: `urgencias` y `generales`. `registrarLlegada(turno)` mete el turno en la que le toca según `tipo`, y `llamarSiguiente()` saca de urgencias si hay alguien; si no, de generales; si no hay nadie, devuelve null. Como cada una es una cola, dentro de cada tipo se respeta el orden de llegada.
+
+### Cálculo a mano (antes de programar)
+Un consultorio, 20 min por atención. Paso las horas a minutos desde las 8:00: Toby 0, Max 5, Luna 10 (U), Simón 20, Kira 25 (U), Nala 40, Rocky 60 (U).
+
+| hora libre | ¿quién está esperando? | atiendo | espera |
+|---|---|---|---:|
+| 8:00 | Toby | Toby (solo él llegó) | 0 |
+| 8:20 | Max, Luna(U), Simón | Luna, es urgencia | 8:20 - 8:10 = 10 |
+| 8:40 | Max, Simón, Kira(U), Nala | Kira, urgencia | 8:40 - 8:25 = 15 |
+| 9:00 | Max, Simón, Nala, Rocky(U) | Rocky, llega justo a las 9:00 y es urgencia | 0 |
+| 9:20 | Max, Simón, Nala | Max (llegó primero de los generales) | 9:20 - 8:05 = 75 |
+| 9:40 | Simón, Nala | Simón | 9:40 - 8:20 = 80 |
+| 10:00 | Nala | Nala | 10:00 - 8:40 = 80 |
+
+Orden: Toby, Luna, Kira, Rocky, Max, Simón, Nala.
+Promedio urgencias: (10 + 15 + 0) / 3 = 8.33 min. Promedio generales: (0 + 75 + 80 + 80) / 4 = 58.75 min.
+
+Lo que más pensé fue lo de Rocky: llega a las 9:00 justo cuando se libera el consultorio. Decidí que en cada minuto primero se registran las llegadas y después se llama al siguiente, entonces Rocky ya está en la sala y pasa antes que Max. Toby se atiende primero aunque es general porque a las 8:00 no había nadie más (solo se atiende a quien ya llegó).
+
+### Simulación
+`src/simulacion.js` recorre el tiempo minuto a minuto: registra las llegadas de ese minuto y, si el consultorio está libre (`t >= libreEn`) y hay alguien, llama al siguiente y marca el consultorio ocupado 20 minutos. Para cada mascota muestra llegada, hora de atención y espera, y los dos promedios con acumuladores.
+
+El resultado del programa **coincide con el cálculo a mano** (el script lo compara y dice OK). Revisando la tabla:
+- nadie se atiende antes de llegar (todas las esperas son ≥ 0)
+- Max, Simón y Nala esperan mientras hay urgencias en la sala
+- Luna → Kira → Rocky y Toby → Max → Simón → Nala van en orden de llegada
+
+Las urgencias esperan en promedio 8 min y las generales casi 1 hora: la política funciona para las urgencias, pero con un solo consultorio los generales se quedan mucho rato.
