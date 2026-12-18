@@ -74,3 +74,55 @@ Complejidad:
 | estaVacia, obtenerTamanio | O(1) | leo `tamanio`, no cuento nodos |
 
 Sin la referencia a la cola, agregar al final sería O(n) porque habría que caminar hasta el último.
+
+## Reto 3 — Corregir el historial sin romper la cadena
+
+Métodos nuevos en `ListaEnlazada`:
+- `buscar(condicion)`: devuelve el primer dato que cumple, o null.
+- `insertarDespuesDe(condicion, dato)`: busca el nodo y engancha el nuevo después. Si el encontrado era la cola, la cola pasa a ser el nuevo. Devuelve true/false.
+- `eliminar(condicion)`: recorre con `anterior` y `actual`, saca el primer nodo que cumple y devuelve su dato, o null.
+
+Dibujos de eliminar (antes de programar):
+
+**Eliminar la cabeza (A)**
+```
+antes:   cabeza → [A] → [B] → [C] ← cola
+después: cabeza* → [B] → [C] ← cola          cabeza = A.siguiente
+```
+
+**Eliminar uno del medio (B)** (anterior = A)
+```
+antes:   cabeza → [A] → [B] → [C] ← cola
+después: cabeza → [A] ─────→ [C] ← cola      A.siguiente* = B.siguiente
+```
+
+**Eliminar la cola (C)** (anterior = B)
+```
+antes:   cabeza → [A] → [B] → [C] ← cola
+después: cabeza → [A] → [B] ← cola*          B.siguiente* = null, cola* = B
+                         └→ null
+```
+
+Si se elimina el único nodo, pasa la cabeza y la cola a la vez: las dos quedan en null. Si no se encuentra nada no se toca la lista.
+
+Pruebas (`node pruebas/correcciones.js`), todas OK y revisando cabeza, cola y tamanio después de cada una:
+- eliminar en lista vacía → null, sigue vacía
+- eliminar el único nodo → cabeza y cola null, tamanio 0
+- eliminar la cabeza
+- eliminar la cola → la nueva cola tiene siguiente null
+- eliminar algo que no existe → null y la lista igual
+- insertar después de la cola → la cola se actualiza
+- además: eliminar del medio, insertar en medio, eliminar la cola y luego agregar al final (para ver que la cola quedó bien), y el caso de Lola con la vacunación duplicada y el control de peso olvidado.
+
+`contarNodos` sigue las flechas desde la cabeza, así compruebo que no quedan nodos sueltos y que `tamanio` coincide.
+
+Complejidad:
+
+| método | tiempo |
+|---|---|
+| buscar | O(n), en el peor caso no está o es el último |
+| insertarDespuesDe | O(n) para encontrar el nodo, enganchar es O(1) |
+| eliminar | O(n) para encontrar el nodo, desenganchar es O(1) |
+| eliminar la cabeza | O(1), se encuentra de una |
+
+¿Por qué eliminar la cola necesita recorrer? Porque para sacar la cola tengo que cambiar el `siguiente` del penúltimo a null y volverlo la cola nueva. Pero los nodos solo apuntan hacia adelante: desde la cola no hay forma de volver al penúltimo. Tener `this.cola` me sirve para agregar al final, pero no para quitar, entonces toca caminar desde la cabeza hasta el penúltimo: O(n). Con una lista doblemente enlazada (cada nodo con `anterior`) sí sería O(1).
